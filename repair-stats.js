@@ -33,12 +33,20 @@
         document.head.append(script);
       });
       const current = period();
-      if (!data || data.error || data.monthKey!==current.month || data.yearKey!==current.year ||
-          !['month','year','all'].every(key=>Number.isSafeInteger(data[key])&&data[key]>=0) ||
-          data.month>data.year || data.year>data.all || !/^\d{4}-\d{2}-\d{2}$/.test(data.asOf||'')) throw Error('Invalid totals');
-      container.querySelectorAll('[data-repair-stat]').forEach(el=>{el.textContent=data[el.dataset.repairStat].toLocaleString('en-AU');});
+      if (!data || data.error || data.yearKey!==current.year ||
+          !['year','all'].every(key=>Number.isSafeInteger(data[key])&&data[key]>=0) ||
+          data.year>data.all || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.asOf||'')) throw Error('Invalid totals');
+      container.querySelector('[data-repair-stat="year"]').textContent=data.year.toLocaleString('en-AU');
+      container.querySelector('[data-repair-stat="all"]').textContent=data.all.toLocaleString('en-AU');
+      const lastSession = container.querySelector('[data-repair-stat="lastSession"]');
       const date = new Date(data.asOf+'T12:00:00Z');
-      status.textContent='Recorded repairs through '+date.toLocaleDateString('en-AU',{timeZone:'Australia/Hobart',day:'numeric',month:'long',year:'numeric'})+'. Totals update automatically.';
+      if (Number.isSafeInteger(data.lastSession) && data.lastSession>=0 && data.lastSession<=data.all) {
+        lastSession.textContent=data.lastSession.toLocaleString('en-AU');
+        status.textContent='Last session recorded on '+date.toLocaleDateString('en-AU',{timeZone:'Australia/Hobart',day:'numeric',month:'long',year:'numeric'})+'. Totals update automatically.';
+      } else {
+        lastSession.textContent='—';
+        status.textContent='The Last Session total is not available yet. The statistics feed needs an update.';
+      }
     } catch (error) {
       unavailable();
     } finally {
