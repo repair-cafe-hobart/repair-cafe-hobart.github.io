@@ -35,7 +35,7 @@
       const current = period();
       if (!data || data.error || data.yearKey!==current.year ||
           !['year','all'].every(key=>Number.isSafeInteger(data[key])&&data[key]>=0) ||
-          data.year>data.all || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.asOf||'')) throw Error('Invalid totals');
+          data.year>data.all || !/^\d{4}-\d{2}-\d{2}$/.test(data.asOf||'')) throw Error('Invalid totals');
       container.querySelector('[data-repair-stat="year"]').textContent=data.year.toLocaleString('en-AU');
       container.querySelector('[data-repair-stat="all"]').textContent=data.all.toLocaleString('en-AU');
       const lastSession = container.querySelector('[data-repair-stat="lastSession"]');
